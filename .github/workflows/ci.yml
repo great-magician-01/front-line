@@ -1,0 +1,231 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend · Go tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: frontline_ci
+          POSTGRES_USER: frontline
+          POSTGRES_PASSWORD: frontline_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U frontline -d frontline_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI 专用的临时测试配置，不是任何真实环境的密钥
+      TZ: Asia/Shanghai
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: frontline_ci
+      DB_USER: frontline
+      DB_PASSWORD: frontline_ci
+      DB_SCHEMA: front_line_ci
+      DB_SSLMODE: disable
+      FOUNDATION_INTERNAL_TOKEN: ci-only-internal-token-0123456789abcdef0123456789
+      FRONTLINE_DB_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Check gofmt
+        run: |
+          unformatted="$(gofmt -l cmd internal migrations)"
+          if [ -n "$unformatted" ]; then
+            echo "These Go files are not gofmt-formatted:"
+            echo "$unformatted"
+            gofmt -d cmd internal migrations | head -n 200
+            exit 1
+          fi
+      - name: Go vet
+        run: go vet ./...
+      - name: Go tests (unit + PostgreSQL integration)
+        run: |
+          # testsupport 要求仓库根存在 .env；实际配置来自上面的 job env，空文件即可
+          touch .env
+          go test -count=1 -timeout 10m ./...
+
+  frontend:
+    name: Frontend · checks & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.34.10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+      - name: Type check
+        working-directory: web
+        run: pnpm typecheck
+      - name: Lint
+        working-directory: web
+        run: pnpm lint
+      - name: Format check
+        working-directory: web
+        run: pnpm format:check
+      - name: Unit tests
+        working-directory: web
+        run: pnpm test
+      - name: Build
+        working-directory: web
+        run: pnpm build
+      - name: Lint OpenAPI contract
+        run: npx --yes @redocly/cli@2.99.0 lint docs/openapi.yaml
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  e2e:
+    name: E2E · Playwright
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: frontline_ci
+          POSTGRES_USER: frontline
+          POSTGRES_PASSWORD: frontline_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U frontline -d frontline_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # E2E 使用独立的一次性 schema 与仅限本地的 HTTP 配置
+      TZ: Asia/Shanghai
+      APP_PORT: "16901"
+      LOG_LEVEL: info
+      LOG_DIR: ""
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: frontline_ci
+      DB_USER: frontline
+      DB_PASSWORD: frontline_ci
+      DB_SCHEMA: front_line_e2e
+      DB_SSLMODE: disable
+      COOKIE_SECURE: "false"
+      PUBLIC_BASE_URL: http://127.0.0.1:16901
+      FOUNDATION_INTERNAL_TOKEN: ci-only-internal-token-0123456789abcdef0123456789
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.34.10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Remove committed frontend build
+        run: rm -rf web/dist
+      - name: Download frontend build
+        uses: actions/download-artifact@v8
+        with:
+          name: web-dist
+          path: web/dist
+      - name: Install frontend dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        working-directory: web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build server binary
+        run: |
+          touch .env
+          go build -trimpath -o ./frontline ./cmd/frontline
+      - name: Start server and run E2E
+        run: |
+          set -euo pipefail
+          ./frontline > server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:16901/api/ready >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "front-line exited before becoming ready"
+              cat server.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "front-line did not become ready in time"
+            cat server.log
+            exit 1
+          fi
+
+          e2e_password="$(sed -n 's/^password: //p' server.log | head -n 1)"
+          if [ -z "$e2e_password" ]; then
+            echo "could not read initial admin password from server output"
+            cat server.log
+            exit 1
+          fi
+
+          cd web
+          E2E_BASE_URL=http://127.0.0.1:16901 \
+          E2E_USERNAME=admin \
+          E2E_PASSWORD="$e2e_password" \
+          E2E_INTERNAL_TOKEN="$FOUNDATION_INTERNAL_TOKEN" \
+          pnpm e2e
+      - name: Upload E2E diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-diagnostics
+          path: |
+            server.log
+            web/test-results
+          if-no-files-found: ignore
+          retention-days: 3
+
+  docker:
+    name: Docker · image build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build --tag front-line:ci .

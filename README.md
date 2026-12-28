@@ -1,5 +1,7 @@
 # Front-line
 
+[![CI](https://github.com/great-magician-01/front-line/actions/workflows/ci.yml/badge.svg)](https://github.com/great-magician-01/front-line/actions/workflows/ci.yml)
+
 Front-line 是部署在云端的个人每日新闻阅读与关注服务，与本地 NAS 上的 [Foundation](../foundation) 通过内部 API 协作。整体设计见 [Foundation × Front-line 个人智能新闻系统整体方案](../foundation/docs/news-system-solution.md)。
 
 - **Foundation（NAS）负责可信生产**：搜索、正文抓取、AI 整理、引用校验、本地归档与上传队列。
@@ -274,6 +276,19 @@ CLOUD_INTERNAL_TOKEN=与 FOUNDATION_INTERNAL_TOKEN 相同
 - 云端数据库不保存原始搜索响应与网页全文。
 
 ## 测试与质量检查
+
+### 持续集成（GitHub Actions）
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在推送到 `master`、所有 Pull Request 及手动触发时运行：
+
+| Job | 内容 |
+| --- | --- |
+| `backend` | `gofmt` 检查、`go vet`、`go test ./...`（PostgreSQL 16 service；`FRONTLINE_DB_TESTS=1` 运行隔离 schema 的集成测试） |
+| `frontend` | `pnpm typecheck` / `lint` / `format:check` / `test` / `build`，并用 Redocly 校验 `docs/openapi.yaml`；上传 `web/dist` 供 E2E 复用 |
+| `e2e` | 用前端构建产物编译 Go 二进制，启动真实服务并运行 Playwright（Chromium）全流程测试 |
+| `docker` | `docker build` 验证多阶段镜像可构建（不推送） |
+
+CI 使用临时 PostgreSQL 服务与仅用于测试的占位配置，在 runner 内创建被忽略的 `.env`，不需要配置任何 Repository secrets。E2E 所需的初始管理员密码由 CI 从首次启动的标准输出中读取，仅在该 Job 内使用。
 
 ### 后端
 
