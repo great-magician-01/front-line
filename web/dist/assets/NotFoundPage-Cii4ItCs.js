@@ -1,0 +1,1 @@
+import{X as e,at as t,i,l as r}from"./index-C6TMAwxi.js";var n=t();function a(){return n.jsx(`div`,{className:`mx-auto max-w-2xl px-5 py-20`,children:n.jsx(i,{title:`页面不存在`,description:`你访问的页面可能已经移动，或者地址有误。`,action:n.jsx(e,{to:`/`,className:r(`primary`,`md`),children:`返回今日阅读`})})})}export{a as NotFoundPage};

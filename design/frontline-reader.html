@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Front-line · 每日阅读与关注设计稿</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#eee9e1}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.fl-prototype{--paper:#faf8f3;--paper2:#f3efe7;--ink:#1e2a30;--muted:#727771;--faint:#9b9c94;--line:#ded9cf;--accent:#d96142;--accentdark:#b74830;--accentbg:#f7e7df;--green:#316e64;--greenbg:#e5efea;--yellow:#9a6a22;--yellowbg:#f5ecd9;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}
+.fl-prototype .fl-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fl-prototype .fl-header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;background:var(--paper);position:relative;z-index:5}
+.fl-prototype .fl-brand{display:flex;align-items:center;gap:12px}
+.fl-prototype .fl-brandmark{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-size:17px;font-weight:700;position:relative}
+.fl-prototype .fl-brandmark:after{content:"";position:absolute;width:5px;height:5px;background:var(--accent);border-radius:50%;right:-2px;top:5px;border:2px solid var(--paper)}
+.fl-prototype .fl-brandname{font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;letter-spacing:.7px;line-height:1.1}
+.fl-prototype .fl-brandsub{font-size:8px;letter-spacing:2px;color:var(--muted);margin-top:4px}
+.fl-prototype .fl-topnav{display:flex;align-items:center;gap:5px;height:100%}
+.fl-prototype .fl-topnav button{height:100%;padding:0 17px;border:0;background:transparent;color:var(--muted);font-size:12px;position:relative}
+.fl-prototype .fl-topnav button.fl-active{color:var(--ink);font-weight:650}
+.fl-prototype .fl-topnav button.fl-active:after{content:"";position:absolute;height:2px;background:var(--accent);left:17px;right:17px;bottom:0}
+.fl-prototype .fl-topactions{display:flex;align-items:center;gap:14px}
+.fl-prototype .fl-searchbtn{border:0;background:transparent;color:var(--muted);width:34px;height:34px;display:grid;place-items:center}
+.fl-prototype .fl-avatar{width:34px;height:34px;border-radius:50%;background:#263e42;color:#f7f3eb;display:grid;place-items:center;font-family:Georgia,serif;font-size:12px}
+.fl-prototype .fl-view{display:none}
+.fl-prototype .fl-view.fl-active{display:block}
+.fl-prototype .fl-layout{max-width:1390px;margin:0 auto;display:grid;grid-template-columns:190px minmax(0,1fr) 245px;gap:44px;padding:34px 36px 60px}
+.fl-prototype .fl-layout.fl-wide{grid-template-columns:190px minmax(0,1fr);max-width:1180px}
+.fl-prototype .fl-rail{min-width:0}
+.fl-prototype .fl-sticky{position:sticky;top:28px}
+.fl-prototype .fl-raillabel{font-size:9px;letter-spacing:1.8px;color:var(--faint);font-weight:700;margin:4px 0 14px}
+.fl-prototype .fl-datelist{display:grid;gap:3px}
+.fl-prototype .fl-dateitem{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:7px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;font-size:11px}
+.fl-prototype .fl-dateitem strong{display:block;font-size:12px;color:inherit;font-weight:550}
+.fl-prototype .fl-dateitem small{display:block;font-size:9px;color:var(--faint);margin-top:1px}
+.fl-prototype .fl-dateitem span.fl-count{font-size:9px;color:var(--faint)}
+.fl-prototype .fl-dateitem.fl-active{background:#ece7dd;color:var(--ink)}
+.fl-prototype .fl-dateitem.fl-active strong{font-weight:700}
+.fl-prototype .fl-dateitem.fl-active .fl-count{color:var(--accent)}
+.fl-prototype .fl-archivebtn{margin-top:15px;border:0;background:transparent;color:var(--muted);font-size:10px;display:flex;align-items:center;gap:6px;padding:8px 12px}
+.fl-prototype .fl-localnote{margin-top:28px;padding:15px 12px;border-top:1px solid var(--line);color:var(--faint);font-size:9px;line-height:1.8}
+.fl-prototype .fl-localnote .fl-icon{width:13px;height:13px;margin-bottom:6px;color:var(--green)}
+.fl-prototype .fl-main{min-width:0}
+.fl-prototype .fl-editionline{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--green);font-weight:650;margin-bottom:14px}
+.fl-prototype .fl-statusdot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.fl-prototype .fl-datehero{font-family:Georgia,"Songti SC","SimSun",serif;font-size:35px;line-height:1.2;margin:0 0 8px;font-weight:500;letter-spacing:-.5px}
+.fl-prototype .fl-daymeta{color:var(--muted);font-size:11px;margin-bottom:25px}
+.fl-prototype .fl-brief{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:22px 0 23px;margin-bottom:22px}
+.fl-prototype .fl-kicker{font-size:9px;letter-spacing:1.7px;color:var(--accent);font-weight:750;margin-bottom:9px}
+.fl-prototype .fl-brieftitle{font-family:Georgia,"Songti SC","SimSun",serif;font-size:24px;line-height:1.5;margin:0 0 10px;font-weight:600;letter-spacing:-.4px}
+.fl-prototype .fl-briefcopy{color:#59615f;font-size:12px;line-height:1.9;margin:0;max-width:690px}
+.fl-prototype .fl-briefstats{display:flex;gap:20px;margin-top:16px;font-size:9px;color:var(--faint)}
+.fl-prototype .fl-briefstats strong{color:var(--ink);font-size:11px;margin-right:3px}
+.fl-prototype .fl-tabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.fl-prototype .fl-tab{border:0;background:transparent;color:var(--muted);padding:10px 15px 11px;font-size:11px;position:relative}
+.fl-prototype .fl-tab:first-child{padding-left:0}
+.fl-prototype .fl-tab.fl-active{color:var(--ink);font-weight:700}
+.fl-prototype .fl-tab.fl-active:after{content:"";position:absolute;height:2px;background:var(--ink);left:15px;right:15px;bottom:-1px}
+.fl-prototype .fl-tab:first-child.fl-active:after{left:0}
+.fl-prototype .fl-tabcount{font-size:9px;margin-left:4px;color:var(--faint)}
+.fl-prototype .fl-storylist{display:grid}
+.fl-prototype .fl-story{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:21px 0;border-bottom:1px solid var(--line)}
+.fl-prototype .fl-storynum{font-family:Georgia,serif;font-size:16px;color:#aaa79f;font-style:italic;padding-top:2px}
+.fl-prototype .fl-storymeta{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:9px;color:var(--muted)}
+.fl-prototype .fl-category{color:var(--accent);font-weight:700;letter-spacing:.5px}
+.fl-prototype .fl-category.fl-acg{color:#73548f}
+.fl-prototype .fl-category.fl-follow{color:var(--green)}
+.fl-prototype .fl-storytitle{border:0;background:transparent;padding:0;text-align:left;color:var(--ink);font-family:Georgia,"Songti SC","SimSun",serif;font-size:18px;font-weight:600;line-height:1.55;display:block}
+.fl-prototype button.fl-storytitle:hover{color:var(--accentdark)}
+.fl-prototype .fl-storysummary{font-size:11px;color:var(--muted);line-height:1.8;margin:7px 0 8px;max-width:660px}
+.fl-prototype .fl-source{font-size:9px;color:var(--faint);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fl-prototype .fl-source .fl-icon{width:11px;height:11px}
+.fl-prototype .fl-storyarrow{margin-left:auto;color:var(--faint)}
+.fl-prototype .fl-storytitlewrap{display:flex;align-items:flex-start;gap:8px}
+.fl-prototype .fl-rightcard{border-bottom:1px solid var(--line);padding:0 0 20px;margin-bottom:20px}
+.fl-prototype .fl-righttitle{font-size:11px;font-weight:700;margin:0 0 13px;display:flex;align-items:center;justify-content:space-between}
+.fl-prototype .fl-righttitle span{font-size:9px;color:var(--faint);font-weight:400}
+.fl-prototype .fl-toc{display:grid;gap:11px}
+.fl-prototype .fl-toc a{display:flex;gap:8px;color:var(--muted);text-decoration:none;font-size:10px;line-height:1.55}
+.fl-prototype .fl-toc a span{color:var(--faint);font-family:Georgia,serif}
+.fl-prototype .fl-toc a:hover{color:var(--accent)}
+.fl-prototype .fl-progressring{display:flex;align-items:center;gap:11px}
+.fl-prototype .fl-ring{width:42px;height:42px;border-radius:50%;border:4px solid #e4e1d9;border-top-color:var(--accent);display:grid;place-items:center;font-size:9px;font-weight:700;transform:rotate(-45deg)}
+.fl-prototype .fl-ring span{transform:rotate(45deg)}
+.fl-prototype .fl-progresscopy{font-size:10px;color:var(--muted)}
+.fl-prototype .fl-progresscopy strong{display:block;color:var(--ink);font-size:11px;margin-bottom:2px}
+.fl-prototype .fl-geninfo{font-size:9px;color:var(--faint);line-height:1.9}
+.fl-prototype .fl-geninfo div{display:flex;justify-content:space-between;gap:10px}
+.fl-prototype .fl-geninfo span:last-child{color:var(--muted)}
+.fl-prototype .fl-back{border:0;background:transparent;padding:0;color:var(--muted);display:inline-flex;align-items:center;gap:7px;font-size:10px;margin-bottom:22px}
+.fl-prototype .fl-back:hover{color:var(--accent)}
+.fl-prototype .fl-articlehead{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:25px}
+.fl-prototype .fl-articletitle{font-family:Georgia,"Songti SC","SimSun",serif;font-size:30px;line-height:1.45;margin:9px 0 13px;font-weight:600;letter-spacing:-.5px}
+.fl-prototype .fl-articlesub{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 15px}
+.fl-prototype .fl-byline{display:flex;align-items:center;gap:10px;font-size:9px;color:var(--faint)}
+.fl-prototype .fl-byline span+span:before{content:"·";margin-right:10px}
+.fl-prototype .fl-articlebody{font-family:Georgia,"Songti SC","SimSun",serif;font-size:16px;line-height:2.05;color:#303a3d}
+.fl-prototype .fl-articlebody p{margin:0 0 22px}
+.fl-prototype .fl-articlebody h2{font-family:Inter,"PingFang SC",sans-serif;font-size:15px;margin:28px 0 12px;line-height:1.5}
+.fl-prototype .fl-cite{font-family:Inter,sans-serif;font-size:8px;color:var(--accent);vertical-align:super;padding:0 2px}
+.fl-prototype .fl-selected{background:#f5d9c9;color:inherit;border-bottom:1px solid var(--accent);padding:2px 0;cursor:text}
+.fl-prototype .fl-selectionnote{font-family:Inter,"PingFang SC",sans-serif;font-size:9px;color:var(--accentdark);margin:-12px 0 24px;display:flex;align-items:center;gap:5px}
+.fl-prototype .fl-selectionnote .fl-icon{width:12px;height:12px}
+.fl-prototype .fl-quote{border-left:2px solid #b7b1a6;padding:3px 0 3px 18px;color:#68706d;font-style:italic;margin:24px 0}
+.fl-prototype .fl-followbox{background:var(--paper2);border:1px solid #d8d1c5;border-radius:10px;padding:17px}
+.fl-prototype .fl-followboxtitle{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin-bottom:4px}
+.fl-prototype .fl-followboxtitle .fl-icon{color:var(--accent);width:15px}
+.fl-prototype .fl-followhint{font-size:9px;color:var(--muted);margin-bottom:13px}
+.fl-prototype .fl-selectedquote{background:#eee8dc;border-radius:6px;padding:10px 11px;font-family:Georgia,"Songti SC",serif;font-size:11px;line-height:1.7;color:#5f625c;margin-bottom:13px}
+.fl-prototype .fl-optionlabel{font-size:9px;color:var(--muted);margin-bottom:7px}
+.fl-prototype .fl-followoptions{display:grid;gap:7px;margin-bottom:13px}
+.fl-prototype .fl-followoption{border:1px solid #d8d2c7;background:var(--paper);border-radius:7px;text-align:left;padding:9px 10px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.fl-prototype .fl-followoption.fl-active{border-color:#c77760;background:#f8ece5;color:var(--ink)}
+.fl-prototype .fl-radio{width:13px;height:13px;border:1px solid #aaa79e;border-radius:50%;margin-top:2px;position:relative;flex:none}
+.fl-prototype .fl-followoption.fl-active .fl-radio{border-color:var(--accent)}
+.fl-prototype .fl-followoption.fl-active .fl-radio:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.fl-prototype .fl-optiontext strong{display:block;font-size:10px;font-weight:650}
+.fl-prototype .fl-optiontext small{display:block;font-size:8px;color:var(--faint);margin-top:1px}
+.fl-prototype .fl-note{width:100%;height:68px;resize:none;border:1px solid #d8d2c7;background:var(--paper);border-radius:7px;padding:8px 9px;color:var(--ink);font-size:10px;outline:none;line-height:1.6;margin-bottom:11px}
+.fl-prototype .fl-save{width:100%;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:7px;padding:9px 12px;font-size:10px;font-weight:650}
+.fl-prototype .fl-save:hover{background:var(--accentdark)}
+.fl-prototype .fl-cancel{width:100%;border:0;background:transparent;color:var(--muted);font-size:9px;padding:8px;margin-top:3px}
+.fl-prototype .fl-sourcesmini{display:grid;gap:9px}
+.fl-prototype .fl-sourceitem{display:flex;gap:8px;font-size:9px;color:var(--muted);line-height:1.5}
+.fl-prototype .fl-sourcenum{width:17px;height:17px;border:1px solid #cfc9be;border-radius:50%;display:grid;place-items:center;font-size:8px;flex:none;color:var(--faint)}
+.fl-prototype .fl-pagehead{max-width:850px;margin:0 auto 28px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.fl-prototype .fl-pagehead h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:32px;margin:7px 0 8px;font-weight:550}
+.fl-prototype .fl-pagehead p{margin:0;color:var(--muted);font-size:11px}
+.fl-prototype .fl-followsummary{max-width:850px;margin:0 auto 22px;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.fl-prototype .fl-followstat{padding:15px 18px;background:var(--paper2);border-right:1px solid var(--line)}
+.fl-prototype .fl-followstat:last-child{border-right:0}
+.fl-prototype .fl-followstat strong{display:block;font-family:Georgia,serif;font-size:22px;font-weight:500}
+.fl-prototype .fl-followstat span{font-size:9px;color:var(--muted)}
+.fl-prototype .fl-manage{max-width:850px;margin:0 auto}
+.fl-prototype .fl-managetabs{display:flex;gap:18px;margin-bottom:13px}
+.fl-prototype .fl-managetabs button{border:0;background:transparent;padding:5px 0;color:var(--muted);font-size:10px}
+.fl-prototype .fl-managetabs button.fl-active{color:var(--accent);font-weight:700}
+.fl-prototype .fl-followcard{border:1px solid var(--line);border-radius:9px;padding:19px 20px;margin-bottom:12px;background:var(--paper)}
+.fl-prototype .fl-followcardtop{display:flex;align-items:flex-start;gap:12px}
+.fl-prototype .fl-followicon{width:34px;height:34px;border-radius:8px;background:var(--greenbg);color:var(--green);display:grid;place-items:center;flex:none}
+.fl-prototype .fl-followcardbody{flex:1;min-width:0}
+.fl-prototype .fl-followcardtitle{font-family:Georgia,"Songti SC",serif;font-size:16px;font-weight:600;margin:0 0 4px}
+.fl-prototype .fl-followcardquote{font-size:10px;color:var(--muted);margin:0}
+.fl-prototype .fl-badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 8px;font-size:8px;font-weight:650;white-space:nowrap}
+.fl-prototype .fl-bgreen{background:var(--greenbg);color:var(--green)}
+.fl-prototype .fl-borange{background:var(--accentbg);color:var(--accentdark)}
+.fl-prototype .fl-byellow{background:var(--yellowbg);color:var(--yellow)}
+.fl-prototype .fl-bneutral{background:#eceae4;color:var(--muted)}
+.fl-prototype .fl-follownote{margin:14px 0 12px;padding:10px 12px;background:var(--paper2);border-radius:6px;color:#656a65;font-size:10px}
+.fl-prototype .fl-followmeta{display:flex;align-items:center;gap:16px;font-size:9px;color:var(--faint);flex-wrap:wrap}
+.fl-prototype .fl-followactions{display:flex;gap:6px;margin-left:auto}
+.fl-prototype .fl-smallbtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:5px 9px;font-size:9px}
+.fl-prototype .fl-smallbtn:hover{border-color:#aaa49a;color:var(--ink)}
+.fl-prototype .fl-update{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;color:var(--green);display:flex;align-items:center;gap:7px}
+.fl-prototype .fl-update .fl-icon{width:13px;height:13px}
+.fl-prototype .fl-archive{max-width:900px;margin:0 auto}
+.fl-prototype .fl-month{font-family:Georgia,serif;font-size:20px;font-weight:500;margin:26px 0 10px}
+.fl-prototype .fl-archiverow{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:center}
+.fl-prototype .fl-archiveday{font-family:Georgia,serif;font-size:24px;line-height:1}
+.fl-prototype .fl-archiveday small{display:block;font-family:Inter,sans-serif;font-size:8px;color:var(--faint);letter-spacing:1px;margin-top:6px}
+.fl-prototype .fl-archivetitle{font-family:Georgia,"Songti SC",serif;font-size:15px;font-weight:600;margin-bottom:3px}
+.fl-prototype .fl-archivesub{font-size:9px;color:var(--muted)}
+.fl-prototype .fl-toast{position:fixed;right:28px;bottom:26px;background:#263e42;color:#fff;padding:12px 17px;border-radius:8px;font-size:11px;display:none;align-items:center;gap:8px;border:1px solid #476064}
+.fl-prototype .fl-toast.fl-show{display:flex}
+.fl-prototype .fl-toast .fl-icon{width:14px;height:14px;color:#a9d6c8}
+@media(max-width:1180px){.fl-prototype .fl-layout{grid-template-columns:165px minmax(0,1fr) 215px;gap:28px;padding-left:25px;padding-right:25px}.fl-prototype .fl-header{padding:0 26px}.fl-prototype .fl-layout.fl-wide{grid-template-columns:165px minmax(0,1fr)}}
+@media(max-width:960px){.fl-prototype .fl-layout{grid-template-columns:145px minmax(0,1fr)}.fl-prototype .fl-layout>.fl-rail:last-child{display:none}.fl-prototype .fl-topnav button{padding:0 10px}.fl-prototype .fl-topnav button.fl-active:after{left:10px;right:10px}.fl-prototype .fl-datehero{font-size:30px}}
+@media(max-width:700px){.fl-prototype .fl-header{padding:0 16px;height:66px}.fl-prototype .fl-brandsub,.fl-prototype .fl-topactions{display:none}.fl-prototype .fl-brandname{font-size:16px}.fl-prototype .fl-brandmark{width:29px;height:29px}.fl-prototype .fl-topnav button{font-size:10px;padding:0 7px}.fl-prototype .fl-layout,.fl-prototype .fl-layout.fl-wide{display:block;padding:24px 18px 45px}.fl-prototype .fl-layout>.fl-rail:first-child{display:none}.fl-prototype .fl-datehero{font-size:27px}.fl-prototype .fl-brieftitle{font-size:21px}.fl-prototype .fl-articletitle{font-size:25px}.fl-prototype .fl-followsummary{grid-template-columns:1fr}.fl-prototype .fl-followstat{border-right:0;border-bottom:1px solid var(--line)}.fl-prototype .fl-followstat:last-child{border-bottom:0}.fl-prototype .fl-archiverow{grid-template-columns:60px minmax(0,1fr)}.fl-prototype .fl-archiverow .fl-badge{display:none}}
+</style>
+</head>
+<body>
+<div class="fl-prototype">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="fl-i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="fl-i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+<symbol id="fl-i-back" viewBox="0 0 24 24"><path d="M19 12H5m5-5-5 5 5 5"/></symbol>
+<symbol id="fl-i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></symbol>
+<symbol id="fl-i-cloud" viewBox="0 0 24 24"><path d="M17 18H6a4 4 0 0 1-.6-7.9A7 7 0 0 1 19 8a5 5 0 0 1-2 10Z"/></symbol>
+<symbol id="fl-i-bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></symbol>
+<symbol id="fl-i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="fl-i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="fl-i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="fl-i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7ZM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8Z"/></symbol>
+</svg>
+<header class="fl-header">
+<div class="fl-brand"><div class="fl-brandmark">F</div><div><div class="fl-brandname">FRONTLINE</div><div class="fl-brandsub">PERSONAL INTELLIGENCE</div></div></div>
+<nav class="fl-topnav" aria-label="主导航"><button class="fl-active" data-view="today" data-nav="reader">今日阅读</button><button data-view="archive" data-nav="archive">新闻归档</button><button data-view="follows" data-nav="follows">我的关注</button></nav>
+<div class="fl-topactions"><button class="fl-searchbtn" aria-label="搜索"><svg class="fl-icon"><use href="#fl-i-search"/></svg></button><div class="fl-avatar">GM</div></div>
+</header>
+<section class="fl-view fl-active" data-page="today">
+<div class="fl-layout">
+<aside class="fl-rail"><div class="fl-sticky"><div class="fl-raillabel">RECENT EDITIONS</div><div class="fl-datelist">
+<button class="fl-dateitem fl-active"><div><strong>12月26日</strong><small>今天 · 周六</small></div><span class="fl-count">28</span></button>
+<button class="fl-dateitem"><div><strong>12月25日</strong><small>周五</small></div><span class="fl-count">22</span></button>
+<button class="fl-dateitem"><div><strong>12月24日</strong><small>周四</small></div><span class="fl-count">25</span></button>
+<button class="fl-dateitem"><div><strong>12月23日</strong><small>周三</small></div><span class="fl-count">24</span></button>
+<button class="fl-dateitem"><div><strong>12月22日</strong><small>周二</small></div><span class="fl-count">19</span></button>
+</div><button class="fl-archivebtn" data-view="archive"><svg class="fl-icon"><use href="#fl-i-calendar"/></svg>查看全部归档</button><div class="fl-localnote"><svg class="fl-icon"><use href="#fl-i-cloud"/></svg><br>由本地 Foundation 于 07:06 生成并同步。正文原料与搜索记录仅保存在你的 NAS。</div></div></aside>
+<main class="fl-main">
+<div class="fl-editionline"><span class="fl-statusdot"></span>第 126 期 · 今日新闻包已发布</div>
+<h1 class="fl-datehero">12月26日，星期六</h1>
+<div class="fl-daymeta">2026 年末第 52 周 · 28 条新闻 · 预计阅读 18 分钟</div>
+<section class="fl-brief"><div class="fl-kicker">THE DAILY BRIEF / 今日简报</div><h2 class="fl-brieftitle">模型工具链继续收敛，内容产业迎来新一轮发布季。</h2><p class="fl-briefcopy">今天的主线不是某一个孤立发布，而是模型、检索与开发工具开始形成更稳定的组合。ACG 方面，多部作品公开后续制作计划，独立游戏则集中披露冬季发行安排。</p><div class="fl-briefstats"><span><strong>12</strong>AI 新闻</span><span><strong>10</strong>ACG 动态</span><span><strong>6</strong>关注追踪</span></div></section>
+<div class="fl-tabs"><button class="fl-tab fl-active">全部<span class="fl-tabcount">28</span></button><button class="fl-tab">AI<span class="fl-tabcount">12</span></button><button class="fl-tab">ACG<span class="fl-tabcount">10</span></button><button class="fl-tab">关注追踪<span class="fl-tabcount">6</span></button></div>
+<div class="fl-storylist">
+<article class="fl-story"><div class="fl-storynum">01</div><div><div class="fl-storymeta"><span class="fl-category">AI · 模型</span><span>/</span><span>今日重点</span></div><div class="fl-storytitlewrap"><button class="fl-storytitle" data-view="article">开源模型开始进入「协同推理」阶段，工具调用成为默认能力</button><svg class="fl-icon fl-storyarrow"><use href="#fl-i-arrow"/></svg></div><p class="fl-storysummary">多个开源项目把搜索、代码执行与任务规划整合进统一推理流程，变化的重点从 benchmark 转向真实任务完成率。</p><div class="fl-source"><svg class="fl-icon"><use href="#fl-i-link"/></svg><span>3 个来源</span><span>·</span><span>官方技术报告、GitHub</span><span>·</span><span>08:40 发布</span></div></div></article>
+<article class="fl-story"><div class="fl-storynum">02</div><div><div class="fl-storymeta"><span class="fl-category fl-follow">关注追踪</span><span>/</span><span>有新进展</span></div><div class="fl-storytitlewrap"><button class="fl-storytitle" data-view="article">你关注的「MoE 路由稳定性」新增两项实验结果</button><svg class="fl-icon fl-storyarrow"><use href="#fl-i-arrow"/></svg></div><p class="fl-storysummary">新结果补充了训练与推理阶段的差异：负载均衡损失并非越低越好，路由熵的变化值得继续追踪。</p><div class="fl-source"><svg class="fl-icon"><use href="#fl-i-bookmark"/></svg><span>来自 12月22日 的划词</span><span>·</span><span>2 个新增来源</span></div></div></article>
+<article class="fl-story"><div class="fl-storynum">03</div><div><div class="fl-storymeta"><span class="fl-category fl-acg">ACG · 动画</span><span>/</span><span>官方公告</span></div><div class="fl-storytitlewrap"><button class="fl-storytitle" data-view="article">《星轨回响》第二季公布制作阵容，首支视觉图同步公开</button><svg class="fl-icon fl-storyarrow"><use href="#fl-i-arrow"/></svg></div><p class="fl-storysummary">官方确认核心制作团队回归，播出时间仍未公布；目前仅有制作决定与视觉图，避免把窗口期传闻当作定档。</p><div class="fl-source"><svg class="fl-icon"><use href="#fl-i-link"/></svg><span>2 个来源</span><span>·</span><span>作品官网、官方社交账号</span></div></div></article>
+<article class="fl-story"><div class="fl-storynum">04</div><div><div class="fl-storymeta"><span class="fl-category">AI · 开发工具</span><span>/</span><span>版本更新</span></div><div class="fl-storytitlewrap"><button class="fl-storytitle" data-view="article">本地 Agent 工具开始重视断点恢复与可审计运行记录</button><svg class="fl-icon fl-storyarrow"><use href="#fl-i-arrow"/></svg></div><p class="fl-storysummary">新版本集中补齐长任务恢复、工具调用日志与本地数据边界，对于私人自动化流程比单纯提升速度更有意义。</p><div class="fl-source"><svg class="fl-icon"><use href="#fl-i-link"/></svg><span>4 个来源</span><span>·</span><span>项目 Release、技术博客</span></div></div></article>
+</div>
+</main>
+<aside class="fl-rail"><div class="fl-sticky">
+<div class="fl-rightcard"><h3 class="fl-righttitle">阅读目录<span>TODAY</span></h3><div class="fl-toc"><a href="#"><span>01</span>模型工具链继续收敛</a><a href="#"><span>02</span>MoE 路由实验更新</a><a href="#"><span>03</span>冬季动画制作消息</a><a href="#"><span>04</span>独立游戏发行安排</a></div></div>
+<div class="fl-rightcard"><h3 class="fl-righttitle">今日阅读</h3><div class="fl-progressring"><div class="fl-ring"><span>11%</span></div><div class="fl-progresscopy"><strong>3 / 28 条已读</strong>从一条感兴趣的内容开始即可</div></div></div>
+<div class="fl-rightcard"><h3 class="fl-righttitle">本期信息</h3><div class="fl-geninfo"><div><span>生成时间</span><span>07:06</span></div><div><span>来源数量</span><span>43 个</span></div><div><span>内容版本</span><span>v1.0</span></div><div><span>同步状态</span><span>完整</span></div></div></div>
+</div></aside>
+</div>
+</section>
+<section class="fl-view" data-page="article">
+<div class="fl-layout">
+<aside class="fl-rail"><div class="fl-sticky"><div class="fl-raillabel">READING NOW</div><button class="fl-back" data-view="today"><svg class="fl-icon"><use href="#fl-i-back"/></svg>返回今日简报</button><div class="fl-localnote" style="margin-top:20px"><div class="fl-raillabel">ARTICLE POSITION</div>01 / 28<br><span style="color:var(--accent)">AI · 模型与推理</span></div></div></aside>
+<article class="fl-main">
+<header class="fl-articlehead"><div class="fl-storymeta"><span class="fl-category">AI · 模型</span><span>/</span><span>今日重点 01</span></div><h1 class="fl-articletitle">开源模型开始进入「协同推理」阶段，工具调用成为默认能力</h1><p class="fl-articlesub">从单次回答到多步骤任务，模型发布的评价标准正在变化。真正值得注意的是，工具、检索与推理流程开始被放在同一层设计。</p><div class="fl-byline"><span>Foundation AI 整理</span><span>3 个来源交叉核验</span><span>约 4 分钟</span></div></header>
+<div class="fl-articlebody">
+<p>过去一段时间，模型能力展示往往围绕单项基准成绩展开。近期几份技术报告却出现了相似转向：它们把网页检索、代码执行和多步任务规划放进同一个工作流程，并直接报告任务完成情况。<span class="fl-cite">[1]</span></p>
+<p>其中一个明显变化是，<mark class="fl-selected">模型不再只是决定“调用哪个工具”，还开始决定何时停止调用、如何验证中间结果，以及何时回到原始问题重新规划。</mark>这让推理过程更接近一个可以检查的工作流，而不是不可拆分的黑盒。<span class="fl-cite">[2]</span></p>
+<div class="fl-selectionnote"><svg class="fl-icon"><use href="#fl-i-spark"/></svg>已选中 53 字 · 可在右侧设置下一次追踪</div>
+<h2>为什么这次变化值得关注</h2>
+<p>工具调用本身并不新鲜，真正的差异在于失败恢复。早期流程通常在工具返回异常后结束任务；新的实现会保留已经完成的部分，重新选择搜索词或调整执行顺序。</p>
+<blockquote class="fl-quote">“评价一个 Agent 的标准，不只是它成功时做得多好，也包括它在失败之后能否找回上下文。”</blockquote>
+<h2>仍然需要谨慎看待的部分</h2>
+<p>目前公开结果使用的任务集并不完全一致，不同项目之间不能直接比较成功率。此外，更长的推理链也意味着更高的 Token 成本与更复杂的审计需求。本文只保留来源能够支持的结论，不将演示视频中的表现视为普遍能力。<span class="fl-cite">[3]</span></p>
+</div>
+</article>
+<aside class="fl-rail"><div class="fl-sticky">
+<div class="fl-rightcard"><div class="fl-followbox"><div class="fl-followboxtitle"><svg class="fl-icon"><use href="#fl-i-bookmark"/></svg>关注这一段</div><div class="fl-followhint">下次生成新闻前，AI 会额外检索这个主题。</div><div class="fl-selectedquote">“模型不再只是决定‘调用哪个工具’，还开始决定何时停止调用……”</div><div class="fl-optionlabel">关注方式</div><div class="fl-followoptions"><button class="fl-followoption fl-active" data-mode="once"><span class="fl-radio"></span><span class="fl-optiontext"><strong>次日了解一次</strong><small>只在下一次每日任务中追加搜索</small></span></button><button class="fl-followoption" data-mode="continuous"><span class="fl-radio"></span><span class="fl-optiontext"><strong>持续关注</strong><small>每天检查新进展，直到手动暂停</small></span></button></div><label class="fl-optionlabel" for="fl-note">想具体了解什么？（可选）</label><textarea class="fl-note" id="fl-note" placeholder="例如：重点看失败恢复如何实现"></textarea><button class="fl-save">保存关注</button><button class="fl-cancel">取消选择</button></div></div>
+<div class="fl-rightcard"><h3 class="fl-righttitle">本文来源<span>3</span></h3><div class="fl-sourcesmini"><div class="fl-sourceitem"><span class="fl-sourcenum">1</span><span>模型官方技术报告 · 2026-12-25</span></div><div class="fl-sourceitem"><span class="fl-sourcenum">2</span><span>开源项目 Release 与架构说明</span></div><div class="fl-sourceitem"><span class="fl-sourcenum">3</span><span>独立技术博客的复现实验</span></div></div></div>
+</div></aside>
+</div>
+</section>
+<section class="fl-view" data-page="follows">
+<div class="fl-layout fl-wide">
+<aside class="fl-rail"><div class="fl-sticky"><div class="fl-raillabel">YOUR INTERESTS</div><p style="font-size:10px;color:var(--muted);line-height:1.9;padding:0 10px">从一次划词开始，让明天的简报更贴近你真正关心的问题。</p><div class="fl-localnote"><svg class="fl-icon"><use href="#fl-i-clock"/></svg><br>今日新增关注将在下一次 NAS 任务拉取时进入队列。</div></div></aside>
+<main class="fl-main">
+<header class="fl-pagehead"><div class="fl-kicker">FOLLOW-UP LIBRARY</div><h1>我的关注</h1><p>管理一次性问题与持续主题，并回看每一次追踪结果。</p></header>
+<div class="fl-followsummary"><div class="fl-followstat"><strong>8</strong><span>持续关注中</span></div><div class="fl-followstat"><strong>2</strong><span>等待下一次搜索</span></div><div class="fl-followstat"><strong>4</strong><span>今日有新进展</span></div></div>
+<div class="fl-manage"><div class="fl-managetabs"><button class="fl-active">全部关注</button><button>持续主题</button><button>一次性问题</button><button>已完成</button></div>
+<article class="fl-followcard"><div class="fl-followcardtop"><div class="fl-followicon"><svg class="fl-icon"><use href="#fl-i-spark"/></svg></div><div class="fl-followcardbody"><h2 class="fl-followcardtitle">MoE 模型的路由稳定性</h2><p class="fl-followcardquote">来自划词：“混合专家模型在训练后期仍可能出现路由波动……”</p></div><span class="fl-badge fl-bgreen">持续关注中</span></div><div class="fl-follownote">你的备注：重点看训练阶段和推理阶段的差异，不需要重复基础概念。</div><div class="fl-followmeta"><span>创建于 12月22日</span><span>今日 07:04 已检查</span><span>累计 6 条结果</span><div class="fl-followactions"><button class="fl-smallbtn">查看结果</button><button class="fl-smallbtn fl-pausebtn">暂停</button></div></div><div class="fl-update"><svg class="fl-icon"><use href="#fl-i-check"/></svg>今日新增 2 项实验结果，已收入今日新闻包第 02 条</div></article>
+<article class="fl-followcard"><div class="fl-followcardtop"><div class="fl-followicon" style="background:var(--accentbg);color:var(--accent)"><svg class="fl-icon"><use href="#fl-i-bookmark"/></svg></div><div class="fl-followcardbody"><h2 class="fl-followcardtitle">《星轨回响》第二季制作阵容</h2><p class="fl-followcardquote">来自划词：“核心制作团队是否全部回归仍未得到确认……”</p></div><span class="fl-badge fl-borange">次日一次 · 已完成</span></div><div class="fl-follownote">你的备注：只关注官方公告，跳过社交媒体传闻。</div><div class="fl-followmeta"><span>创建于 12月25日</span><span>今日 07:03 完成</span><span>2 个来源</span><div class="fl-followactions"><button class="fl-smallbtn">查看结果</button></div></div><div class="fl-update"><svg class="fl-icon"><use href="#fl-i-check"/></svg>已确认导演与系列构成回归，播出时间仍未公布</div></article>
+<article class="fl-followcard"><div class="fl-followcardtop"><div class="fl-followicon" style="background:var(--yellowbg);color:var(--yellow)"><svg class="fl-icon"><use href="#fl-i-clock"/></svg></div><div class="fl-followcardbody"><h2 class="fl-followcardtitle">端侧模型的投机解码优化</h2><p class="fl-followcardquote">来自划词：“端侧推理中的草稿模型与目标模型需要重新匹配……”</p></div><span class="fl-badge fl-byellow">等待下一次搜索</span></div><div class="fl-follownote">你的备注：希望看到实际设备上的延迟和功耗数据。</div><div class="fl-followmeta"><span>创建于今天 09:18</span><span>将在 12月27日 任务中执行</span><div class="fl-followactions"><button class="fl-smallbtn">编辑备注</button><button class="fl-smallbtn">取消</button></div></div></article>
+</div>
+</main>
+</div>
+</section>
+<section class="fl-view" data-page="archive">
+<div class="fl-layout fl-wide">
+<aside class="fl-rail"><div class="fl-sticky"><div class="fl-raillabel">THE ARCHIVE</div><p style="font-size:10px;color:var(--muted);line-height:1.9;padding:0 10px">每一期都保留发布版本，旧划词和来源引用不会随后续补跑而丢失。</p></div></aside>
+<main class="fl-main fl-archive"><header class="fl-pagehead"><div class="fl-kicker">PAST EDITIONS</div><h1>新闻归档</h1><p>按日期回看每日简报、详细内容与当时的关注结果。</p></header>
+<h2 class="fl-month">2026 · December</h2>
+<button class="fl-archiverow" data-view="today" style="border-left:0;border-right:0;border-top:0;background:transparent;text-align:left;width:100%;color:inherit"><div class="fl-archiveday">26<small>SATURDAY</small></div><div><div class="fl-archivetitle">模型工具链继续收敛，内容产业迎来发布季</div><div class="fl-archivesub">28 条新闻 · 6 条关注追踪 · 43 个来源</div></div><span class="fl-badge fl-bgreen">完整</span></button>
+<div class="fl-archiverow"><div class="fl-archiveday">25<small>FRIDAY</small></div><div><div class="fl-archivetitle">小模型走向端侧，冬季游戏发行安排集中公开</div><div class="fl-archivesub">22 条新闻 · 3 条关注追踪 · 35 个来源</div></div><span class="fl-badge fl-bgreen">完整</span></div>
+<div class="fl-archiverow"><div class="fl-archiveday">24<small>THURSDAY</small></div><div><div class="fl-archivetitle">检索基础设施更新，动画官方公布新企划</div><div class="fl-archivesub">25 条新闻 · 4 条关注追踪 · 39 个来源 · 搜索曾降级</div></div><span class="fl-badge fl-byellow">部分来源缺失</span></div>
+<div class="fl-archiverow"><div class="fl-archiveday">23<small>WEDNESDAY</small></div><div><div class="fl-archivetitle">开源开发工具集中更新，独立游戏试玩版上线</div><div class="fl-archivesub">24 条新闻 · 5 条关注追踪 · 37 个来源</div></div><span class="fl-badge fl-bgreen">完整</span></div>
+</main>
+</div>
+</section>
+<div class="fl-toast" role="status"><svg class="fl-icon"><use href="#fl-i-check"/></svg><span id="fl-toasttext">关注已保存</span></div>
+</div>
+<script>
+const flViews=document.querySelectorAll('.fl-view');
+const flNav=document.querySelectorAll('.fl-topnav button');
+let flReaderView='today';
+function flShow(view){if(view==='today'||view==='article')flReaderView=view;flViews.forEach(el=>el.classList.toggle('fl-active',el.dataset.page===view));const activeNav=view==='follows'?'follows':view==='archive'?'archive':'reader';flNav.forEach(el=>el.classList.toggle('fl-active',el.dataset.nav===activeNav));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>flShow(btn.dataset.view)));
+document.querySelectorAll('.fl-followoption').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.fl-followoption').forEach(el=>el.classList.remove('fl-active'));btn.classList.add('fl-active');}));
+let flToastTimer;
+function flToast(text){const toast=document.querySelector('.fl-toast');document.getElementById('fl-toasttext').textContent=text;toast.classList.add('fl-show');clearTimeout(flToastTimer);flToastTimer=setTimeout(()=>toast.classList.remove('fl-show'),3000);}
+document.querySelector('.fl-save').addEventListener('click',()=>{const mode=document.querySelector('.fl-followoption.fl-active').dataset.mode;flToast(mode==='once'?'已保存：次日了解一次（原型演示）':'已保存：持续关注（原型演示）');});
+document.querySelector('.fl-cancel').addEventListener('click',()=>flShow('today'));
+document.querySelectorAll('.fl-dateitem').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.fl-dateitem').forEach(el=>el.classList.remove('fl-active'));btn.classList.add('fl-active');flShow('today');}));
+document.querySelector('.fl-pausebtn').addEventListener('click',event=>{const btn=event.currentTarget;const paused=btn.textContent==='恢复';btn.textContent=paused?'暂停':'恢复';flToast(paused?'已恢复持续关注（原型演示）':'已暂停持续关注（原型演示）');});
+</script>
+</body>
+</html>

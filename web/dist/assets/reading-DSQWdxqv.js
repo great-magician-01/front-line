@@ -1,0 +1,1 @@
+function e(e){return`fl_read:`+e}function t(t){try{let n=window.localStorage.getItem(e(t));if(!n)return[];let r=JSON.parse(n);return Array.isArray(r)?r.filter(e=>typeof e==`string`):[]}catch{return[]}}function n(n,r){try{let i=new Set(t(n));if(i.has(r))return;i.add(r),window.localStorage.setItem(e(n),JSON.stringify([...i]))}catch{}}export{n,t};

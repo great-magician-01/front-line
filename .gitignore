@@ -1,0 +1,24 @@
+# local secrets & runtime data
+.env
+.env.*
+!.env.example
+data/
+bin/
+*.exe
+*.test
+*.out
+coverage.out
+
+# frontend dependencies & test artifacts
+# 注意：web/dist/ 由 go:embed 内嵌，需随源码提交，故不忽略
+web/node_modules/
+web/.vite/
+web/coverage/
+web/playwright-report/
+web/test-results/
+
+# editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

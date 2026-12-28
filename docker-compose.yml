@@ -1,0 +1,22 @@
+services:
+  front-line:
+    build: .
+    image: front-line:local
+    container_name: front-line
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      APP_PORT: "16895"
+      LOG_DIR: /app/data/logs
+    ports:
+      - "127.0.0.1:${APP_PORT:-16895}:16895"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:16895/api/ready"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

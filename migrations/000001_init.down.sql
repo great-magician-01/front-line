@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS follow_up_runs;
+DROP TABLE IF EXISTS follow_ups;
+DROP TABLE IF EXISTS edition_item_sources;
+DROP TABLE IF EXISTS edition_items;
+DROP TABLE IF EXISTS edition_sections;
+DROP TABLE IF EXISTS edition_versions;
+DROP TABLE IF EXISTS editions;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS users;

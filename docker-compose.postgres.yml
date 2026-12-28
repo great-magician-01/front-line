@@ -1,0 +1,24 @@
+# 可选：仅当云服务器没有可复用的 PostgreSQL 实例时使用。
+# 与主配置一起启动：
+#   docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d --build
+# 此时请在 .env 中设置 DB_HOST=postgres，并使用该实例对应的 DB_NAME / DB_USER / DB_PASSWORD。
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: front-line-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-frontline}
+      POSTGRES_USER: ${DB_USER:-frontline}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - front_line_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  front_line_pgdata:

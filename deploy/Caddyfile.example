@@ -1,0 +1,20 @@
+# 将 news.example.com 替换为实际域名；Caddy 会自动申请并续期 HTTPS 证书。
+news.example.com {
+	encode zstd gzip
+	reverse_proxy front-line:16895 {
+		header_up X-Forwarded-Proto {scheme}
+		# 显式覆盖为直连对端 IP，避免客户端伪造 X-Forwarded-For；后端登录按真实客户端 IP 限流依赖此头。
+		# 若前面还套了 CDN，请改用 Caddy trusted_proxies 配置并在应用 TRUSTED_PROXY_CIDRS 中收紧代理网段。
+		header_up X-Forwarded-For {remote_host}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+	log {
+		output file /var/log/caddy/front-line-access.log
+		format json
+	}
+}
