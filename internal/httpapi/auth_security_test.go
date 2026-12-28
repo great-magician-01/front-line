@@ -3,6 +3,7 @@ package httpapi
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -97,8 +98,12 @@ func TestVerifyPasswordThrottledBoundsConcurrency(t *testing.T) {
 	<-s.argonSem
 	<-s.argonSem
 
+	type outcome struct {
+		idx int
+		err string
+	}
 	var wg sync.WaitGroup
-	results := make(chan bool, 12)
+	results := make(chan outcome, 12)
 	for i := 0; i < 12; i++ {
 		wg.Add(1)
 		go func(i int) {
@@ -111,22 +116,29 @@ func TestVerifyPasswordThrottledBoundsConcurrency(t *testing.T) {
 			}
 			// Non-blocking semaphore sheds excess load with allowed=false; callers
 			// that retry once permits free must get correct results and no leak.
-			for attempt := 0; attempt < 100; attempt++ {
+			// The budget must let 12 hashes drain through 2 permits on slow shared CI
+			// CPUs (parallel test packages also run Argon2); jittered sleep avoids
+			// lockstep wakeups starving unlucky goroutines.
+			for attempt := 0; attempt < 500; attempt++ {
 				ok, verr, allowed := s.verifyPasswordThrottled(hash, pw)
 				if allowed {
-					results <- verr == nil && ok == want
+					if verr != nil || ok != want {
+						results <- outcome{idx: i, err: fmt.Sprintf("unexpected verify result: ok=%v want=%v err=%v", ok, want, verr)}
+					} else {
+						results <- outcome{idx: i}
+					}
 					return
 				}
-				time.Sleep(10 * time.Millisecond)
+				time.Sleep(time.Duration(5+(i*3+attempt*7)%15) * time.Millisecond)
 			}
-			results <- false
+			results <- outcome{idx: i, err: "never acquired permit within retry budget"}
 		}(i)
 	}
 	wg.Wait()
 	close(results)
-	for ok := range results {
-		if !ok {
-			t.Fatal("throttled concurrent verify returned wrong result or never acquired permit")
+	for res := range results {
+		if res.err != "" {
+			t.Errorf("goroutine %d: %s", res.idx, res.err)
 		}
 	}
 	if len(s.argonSem) != 0 {
